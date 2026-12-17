@@ -10,6 +10,7 @@ class API6Users extends Model
     use HasFactory;
 
     public $timestamps = false;
-    protected $fillable=['name','username','password','credit'];
+    // Mass assignment fix: 'credit' removed so clients cannot set it via create()/update().
+    protected $fillable=['name','username','password'];
     protected $hidden=['password'];
 }

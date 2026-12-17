@@ -15,7 +15,10 @@ class API8UsersController extends Controller
     {
         $user = DB::table('a_p_i8_users')
                     ->select('username','authkey')
-                    ->whereRaw("username='".$request->input('username')."' AND password='".$request->input('password')."'")
+                    // SQL injection fix: parameterised bindings instead of concatenating input into whereRaw.
+                    // TODO: passwords are stored and compared in plaintext; hash them with bcrypt (Hash::make / Hash::check).
+                    ->where('username', $request->input('username'))
+                    ->where('password', $request->input('password'))
                     ->first();
 
         if($user)
