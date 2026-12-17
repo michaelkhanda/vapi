@@ -15,11 +15,20 @@ class API1UsersController extends Controller
         if($request->hasHeader('Authorization-Token') && $request->header('Authorization-Token')!="" )
         {
             $user = new CustomHeaderAuth($request->header('Authorization-Token'));
-            $validuser = API1Users::where('username',$user->getUsername())->where('password',$user->getPassword())->count();
+            // BOLA fix: fetch the authenticated caller's own record, not just a count.
+            $validuser = API1Users::where('username',$user->getUsername())->where('password',$user->getPassword())->first();
 
-            if($validuser>0)
+            if($validuser)
             {
-                return API1Users::find($id);
+                // BOLA fix: only return the caller's own record. Any other {id} gets 404 (not 403)
+                // so the API does not confirm that the record exists.
+                if((string)$validuser->id !== (string)$id)
+                {
+                    return response(json_encode(array("success"=>"false","cause"=>"notFound")), 404)
+                    ->header('Content-Type', 'application/json');
+                }
+
+                return $validuser;
             }
             else
             {
@@ -55,14 +64,22 @@ class API1UsersController extends Controller
         if($request->hasHeader('Authorization-Token') && $request->header('Authorization-Token')!="" )
         {
             $user = new CustomHeaderAuth($request->header('Authorization-Token'));
-            $validuser = API1Users::where('username',$user->getUsername())->where('password',$user->getPassword())->count();
+            // BOLA fix: fetch the authenticated caller's own record, not just a count.
+            $validuser = API1Users::where('username',$user->getUsername())->where('password',$user->getPassword())->first();
 
-            if($validuser>0)
+            if($validuser)
             {
-                $user = API1Users::findorFail($id);
-                $user->update($request->all());
+                // BOLA fix: a user may only update their own record. Any other {id} gets 404 (not 403)
+                // so the API does not confirm that the record exists.
+                if((string)$validuser->id !== (string)$id)
+                {
+                    return response(json_encode(array("success"=>"false","cause"=>"notFound")), 404)
+                    ->header('Content-Type', 'application/json');
+                }
 
-                return $user;
+                $validuser->update($request->all());
+
+                return $validuser;
             }
             else
             {

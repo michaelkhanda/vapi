@@ -1,0 +1,23 @@
+# GitHub Actions mirror of .gitlab-ci.yml, so this PR shows a pass/fail check.
+# vendor/ and .env are committed in this repo, so no composer install is needed:
+# this runs exactly what passed locally (PHP 8.0, in-memory SQLite from phpunit.xml).
+name: tests
+
+on:
+  pull_request:
+    branches: [master]
+
+jobs:
+  phpunit:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: vapi
+    steps:
+      - uses: actions/checkout@v4
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.0'
+          extensions: pdo_sqlite, sqlite3, mbstring
+          coverage: none
+      - run: php artisan test

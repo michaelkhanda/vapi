@@ -44,6 +44,12 @@ class API6UsersController extends Controller
 
     public function store(Request $request)
     {
-        return API6Users::create(json_decode($request->getContent(), true))->makeHidden('credit')->toArray();
+        // Mass assignment fix: credit is no longer fillable, so any client-sent value is ignored.
+        // Set it server-side to 0, save, and keep it hidden in the response.
+        $user = API6Users::create(json_decode($request->getContent(), true));
+        $user->credit = 0;
+        $user->save();
+
+        return $user->makeHidden('credit')->toArray();
     }
 }
