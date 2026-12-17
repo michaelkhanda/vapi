@@ -28,10 +28,18 @@ class TenantIsolationTest extends TestCase
 {
     use RefreshDatabase;
 
+    protected function setUp(): void
+    {
+        // Skip before parent::setUp(): RefreshDatabase would otherwise run every
+        // migration first, and the existing flags migration's seed insert fails under test.
+        $this->markTestSkipped('Documents the tenant model: Company/Payslip/Employee and actingAsCompanyUser() are assumed, not implemented in vAPI.');
+
+        parent::setUp();
+    }
+
     public function test_user_cannot_read_another_companys_payslip(): void
     {
         // Documents the payroll tenant model; the body below is the intended test.
-        $this->markTestSkipped('Documents the tenant model: Company/Payslip/Employee and actingAsCompanyUser() are assumed, not implemented in vAPI.');
 
         // Company A: a user and their own payslip
         $companyA     = Company::factory()->create();
@@ -58,7 +66,6 @@ class TenantIsolationTest extends TestCase
     public function test_user_cannot_change_another_companys_payout_details(): void
     {
         // Documents the payroll tenant model; the body below is the intended test.
-        $this->markTestSkipped('Documents the tenant model: Company/Payslip/Employee and actingAsCompanyUser() are assumed, not implemented in vAPI.');
 
         $companyA = Company::factory()->create();
         $userA    = User::factory()->for($companyA)->create();

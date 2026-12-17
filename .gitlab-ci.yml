@@ -1,0 +1,20 @@
+# Laravel app lives in the vapi/ subfolder of this repo, so the job runs there.
+stages:
+  - test
+
+phpunit:
+  stage: test
+  image: php:8.0-cli                 # matches the PHP version the suite passed on locally
+  before_script:
+    - apt-get update && apt-get install -y git unzip libsqlite3-dev
+    # Docker job not run locally; if the first pipeline errors that pdo_sqlite is already installed, drop this line.
+    - docker-php-ext-install pdo pdo_sqlite
+    - curl -sS https://getcomposer.org/installer | php -- --install-dir=/usr/local/bin --filename=composer
+    - cd vapi
+    - composer install --no-interaction --prefer-dist --no-progress
+    - cp .env.example .env && php artisan key:generate
+  script:
+    # before_script and script share one shell, so we are already in vapi/
+    - php artisan test
+  rules:
+    - if: '$CI_PIPELINE_SOURCE == "merge_request_event"'
